@@ -86,11 +86,12 @@ All three tests below were actually run on the MacBook Air (`disk0` / `disk3`):
    Read-only set OFF : ERROR errno 30: Read-only file system
    ```
 2. Real unbooted Sealed System Volume (`/dev/disk3s1 on /Volumes/Macintosh HD (apfs, sealed, local, read-only, journaled)`):
-   ```text
-   1. Before : 1
-   2. Try -1 : REFUSED (errno 30: Read-only file system)
-   4. Final  : 1
-   ```
+
+```text
+Before : 1
+Try -1 : REFUSED (errno 30: Read-only file system)
+Final  : 1
+```
 - **Confirmed:** `apfs.kext` requires a read-write mount to modify `apfs_fs_flags` via `APFSIOC_VOL_BOOTABLE`. Because real macOS System volumes are Sealed (`APFS_FS_SEALED_VOLUME = 0x80`) and mounted `read-only`, the kernel blocks flipping `VolBootable` with `EROFS` (`errno 30`). Asahi Linux's installer (`main.py` line 480: `self.dutil.remount_rw(osi.system)`) works only because Asahi's 2.5 GB m1n1 stub System volume is **unsealed**.
 
 ---
