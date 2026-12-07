@@ -1,4 +1,4 @@
-title: Apple Silicon Hidden Boot
-description: Research, live hardware tests, and a fail-closed inspector for the APFS VolBootable flag on Apple Silicon — plus a zero-risk setup for keeping a second macOS install out of the boot picker.
-theme: jekyll-theme-cayman
-show_downloads: true
+title: Apple Silicon Dual-Boot Privacy
+description: APFS VolBootable research, anonymized hardware observations, and a cautious dual-boot privacy guide.
+include:
+  - LICENSE

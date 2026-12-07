@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page.title | default: site.title | escape }}</title>
+  <meta name="description" content="{{ site.description | escape }}">
+  <style>
+    html { color-scheme: light; }
+    body { margin: 0; background: #f6f8fa; color: #24292f; font: 16px/1.65 system-ui, sans-serif; }
+    main { box-sizing: border-box; max-width: 72rem; margin: 0 auto; padding: 2rem 1.25rem 5rem; }
+    h1, h2, h3 { line-height: 1.25; margin-top: 1.7em; }
+    h1 { margin-top: .5em; }
+    a { color: #0969da; }
+    pre, code { background: #eaeef2; border-radius: .25rem; }
+    code { padding: .1em .25em; overflow-wrap: anywhere; }
+    pre { overflow-x: auto; padding: 1rem; }
+    pre code { padding: 0; overflow-wrap: normal; }
+    table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
+    th, td { border: 1px solid #afb8c1; padding: .55rem; text-align: left; vertical-align: top; }
+    th { background: #eaeef2; }
+  </style>
+</head>
+<body>
+  <main>{{ content }}</main>
+</body>
+</html>
