@@ -1,0 +1,68 @@
+name: Python and Pages checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # Ubuntu 26.04 does not provide the Python 3.9 setup-python build.
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.9', '3.10', '3.11', '3.12', '3.13']
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install test dependency
+        run: python -m pip install 'pytest>=8,<9'
+      - name: Compile Python sources
+        run: python3 -m py_compile secretboot_v2.py scripts/hiddenboot_unmount.py
+      - name: Run offline mocked tests
+        run: python3 -m pytest -q
+
+  pages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build with the GitHub Pages Jekyll environment
+        uses: actions/jekyll-build-pages@v1
+      - name: Check rendered content and local links
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from urllib.parse import unquote, urlsplit
+
+          site = Path('_site')
+          index = (site / 'index.html').read_text(encoding='utf-8')
+          audit = (site / 'AUDIT_NOTES.html').read_text(encoding='utf-8')
+          assert 'Setup on a Separate Mac' in index
+          assert 'Live Hardware Test Results' in index
+          assert 'Historical Audit Notes' in audit
+          assert 'MIT License' in (site / 'LICENSE').read_text(encoding='utf-8')
+
+          class Links(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.hrefs = []
+              def handle_starttag(self, tag, attrs):
+                  if tag == 'a':
+                      self.hrefs.extend(value for key, value in attrs if key == 'href' and value)
+
+          links = Links()
+          links.feed(index)
+          paths = [unquote(urlsplit(href).path) for href in links.hrefs]
+          for name in ('AUDIT_NOTES.html', 'LICENSE', 'launchd/org.hiddenboot.unmount.plist',
+                       'scripts/hiddenboot_unmount.py'):
+              assert (site / name).is_file(), f'Missing Pages output: {name}'
+              assert any(path == name or path.endswith('/' + name) for path in paths), name
+          assert not any(path.endswith('AUDIT_NOTES.md') for path in paths)
+          print('Pages content and links verified')
+          PY
