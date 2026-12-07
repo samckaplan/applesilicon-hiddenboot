@@ -20,6 +20,42 @@ Startup Disk, a mundane volume name, and verified `noauto` entries. This is
 The CLI is research software; it does not set up or recommend modifying a real
 macOS System volume. Back up both installations before changing disk settings.
 
+## Hiding a sealed macOS from both startup menus
+
+No supported, verified method is known on Apple silicon with macOS 27.0.1
+(26A434) to hide a second internal sealed macOS from both **Startup Options**
+(hold the power button) and **System Settings → General → Startup Disk** while
+retaining a safe way to boot it on demand. Apple's startup guide documents
+selection of an available volume in each interface. It provides no visibility
+setting. [Apple's macOS 27 Startup Disk guide](https://support.apple.com/en-ie/guide/mac-help/mchlp1034/27/mac/27)
+
+- **What the hardware tests establish.** `APFSIOC_VOL_BOOTABLE` changed the
+  APFS flag on disposable read-write storage. The read-only scratch mount and
+  the unbooted sealed System mount rejected writes with `EROFS` (errno 30).
+  These tests did not demonstrate a before-and-after change in either menu on
+  a signed macOS installation. Asahi reported that both menus omitted its boot
+  stub on the macOS 27 beta. Setting the existing APFS flag restored the stub
+  in the picker, and Asahi's installer also addresses Startup Disk visibility.
+  Those results cover the Asahi stub. [Asahi's macOS 27 report](https://asahilinux.org/2026/06/progress-report-7-1/)
+  [Asahi installer](https://github.com/AsahiLinux/asahi-installer/blob/main/src/main.py)
+- **One-time boot.** The Apple silicon section of `bless(8)` documents
+  `--nextonly` for an already-blessed target. It does not establish that a
+  macOS volume group can boot with `VolBootable` unset. This build has no
+  verified hidden-target boot path via `bless`, `systemsetup`, or NVRAM.
+  [Apple silicon options in `bless(8)`](https://keith.github.io/xcode-man-pages/bless.8.html)
+- **Unsealing the secondary OS.** Apple silicon security policy is per
+  installed OS. The primary can retain Full Security while the secondary uses
+  a different policy. A writable System mount, removal from both menus, and
+  a successful boot of the secondary OS would still need to be demonstrated. Apple
+  documents that turning off SSV protection is blocked while FileVault is
+  enabled. Unsealing is an unverified experiment for this goal. Leave the seal,
+  APFS roles, and shared Preboot metadata intact for a working dual-boot setup.
+  [Apple's startup security policy](https://support.apple.com/guide/security/startup-disk-security-policy-control-sec7d92dc49f/web)
+  [Apple's SSV and FileVault documentation](https://support.apple.com/guide/security/signed-system-volume-security-secd698747c9/web)
+
+For deliberate boot access with the current setup, select the visible secondary
+OS in Startup Options. Explicitly reselect the primary OS when returning.
+
 ## Threat Model
 
 - **Casual stealth:** A correctly configured primary OS can normally start
@@ -53,10 +89,10 @@ new hardware tests by this revision.
 | --- | --- | --- |
 | 1. Strip the APFS System role and restore it later | **Do not use — unsafe** | Removing a role can split a volume group; restoring the role does not necessarily restore pairing and firmlinks. Recovery may require reinstalling macOS. |
 | 2. Delete `LocalPolicy` | **Does not hide** | Removing boot policy does not reliably remove the OS from the picker and can add authentication/recovery problems. |
-| 3. Change `VolBootable` via `APFSIOC_VOL_BOOTABLE` | **Real, but blocked on the tested SSV** | The flag changed on a read-write test volume; the tested read-only and sealed mounts returned `EROFS`. The original notes report picker filtering, but the flag logs alone do not independently demonstrate picker behavior. |
+| 3. Change `VolBootable` via `APFSIOC_VOL_BOOTABLE` | **Blocked on the tested SSV** | Writes succeeded on the disposable read-write volume and returned `EROFS` on the tested read-only mounts. Both startup menus still need direct testing for any signed macOS visibility claim. |
 | 4. Rename `SystemVersion.plist` | **Blocked by SSV** | The file is on the sealed, read-only System volume. Do not attempt to break the seal. |
 | 5. Rename `Preboot/<VGID>` | **Do not use — unsafe** | Preboot contains boot policy and cryptex assets; modifying it risks breaking startup and security. |
-| 6. Unseal the secondary OS and change `VolBootable` | **Possible in principle; poor security tradeoff** | Unsealing or reducing security can impair updates and features such as Apple Pay, Apple Intelligence, iPhone Mirroring, or iOS apps. Exact effects vary; this is not the recommended setup. |
+| 6. Unseal the secondary OS and change `VolBootable` | **Unverified and weakens system integrity** | The scratch result gives no assurance of a reversible toggle or successful boot on a normal macOS installation. Apple documents a FileVault restriction on turning off SSV protection. |
 | 7. Disguised name, FileVault, default Startup Disk, and `noauto` | **Recommended for casual stealth, with limits** | Preserves the normal security configuration and can prevent routine mounting; neither the name nor an unmount fallback prevents inspection or guarantees no exposure. |
 
 ## Setup on a Separate Mac
@@ -365,8 +401,10 @@ sudo python3 secretboot_v2.py clear --mountpoint '/Volumes/<THROWAWAY_APFS>'
 python3 secretboot_v2.py set --vgid '<THROWAWAY_VGID>' --dry-run
 ```
 
-Replace placeholders including `<` and `>`. `show`/`set` mean `1`;
-`hide`/`clear` mean `-1`. An actual write requires root and an explicit selector.
+Replace placeholders including `<` and `>`. `show`/`set` request flag value `1`.
+`hide`/`clear` request flag value `-1`. A successful read-back confirms the APFS
+flag only. Startup menu visibility and boot success require separate checks.
+An actual write requires root and an explicit selector.
 A `--dry-run` also requires an explicit selector and performs discovery and a
 read-only query, but requires no root and cannot establish that a later write
 will succeed. `--vgid` accepts only the one System-role member of a distinct

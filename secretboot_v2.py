@@ -638,7 +638,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "command", nargs="?", default="status", choices=("status", "hide", "show", "set", "clear"),
-        help="status (default), hide/clear, or show/set",
+        help="status (default), hide/clear, or show/set (APFS flag only)",
     )
     selector = parser.add_mutually_exclusive_group()
     selector.add_argument("--vgid", type=uuid_argument, help="explicit APFS Volume Group UUID")
