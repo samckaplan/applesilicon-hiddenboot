@@ -56,6 +56,13 @@ setting. [Apple's macOS 27 Startup Disk guide](https://support.apple.com/en-ie/g
 For deliberate boot access with the current setup, select the visible secondary
 OS in Startup Options. Explicitly reselect the primary OS when returning.
 
+[Try the transparent startup icon demo](boot-picker-demo.html). The simulation
+shows how a blank tile could stay clickable while the separate Startup Disk
+listing still shows the disk. GitHub Actions verifies the rendered demo in
+Chrome and the icon's transparency with Apple's ImageIO on macOS. The hosted
+runners cannot test the physical Startup Options picker or boot a real internal
+secondary installation. [GitHub runner limitations](https://docs.github.com/en/actions/reference/runners/github-hosted-runners#limitations-for-arm64-macos-runners)
+
 ## Threat Model
 
 - **Casual stealth:** A correctly configured primary OS can normally start
