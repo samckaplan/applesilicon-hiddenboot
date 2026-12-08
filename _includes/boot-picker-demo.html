@@ -1,0 +1,142 @@
+<style>
+  #hb-picker-preview {
+    --demo-line: var(--border, #c1c9cf);
+    --demo-ink: var(--foreground, #182732);
+    --demo-accent: var(--primary, #205a6e);
+    color: var(--demo-ink);
+  }
+
+  #hb-picker-preview .demo-toggle {
+    display: flex;
+    align-items: center;
+    gap: .55em;
+    min-height: 44px;
+    margin-bottom: .75em;
+  }
+
+  #hb-picker-preview input { accent-color: var(--demo-accent); }
+
+  #hb-picker-preview .demo-comparison {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 1.2em;
+    border-top: 1px solid var(--demo-line);
+    border-bottom: 1px solid var(--demo-line);
+  }
+
+  #hb-picker-preview h2 {
+    font-size: 1em;
+    margin: 1em 0 .75em;
+  }
+
+  #hb-picker-preview .demo-tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .45em;
+  }
+
+  #hb-picker-preview .demo-tile {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: .45em;
+    min-height: 86px;
+    padding: .55em .2em;
+    border: 1px solid var(--demo-line);
+    border-radius: .55em;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: center;
+  }
+
+  #hb-picker-preview .demo-volume-mark {
+    width: 1.6em;
+    height: .5em;
+    border-block: .15em solid currentColor;
+  }
+
+  #hb-picker-preview:has(#hb-hide-artwork:checked) [data-option="secondary"] {
+    border-color: transparent;
+  }
+
+  #hb-picker-preview:has(#hb-hide-artwork:checked) [data-option="secondary"] [data-part] {
+    opacity: 0;
+  }
+
+  #hb-picker-preview .demo-tile:hover,
+  #hb-picker-preview .demo-tile:focus-visible,
+  #hb-picker-preview .demo-tile[aria-pressed="true"] {
+    outline: 2px solid var(--demo-accent);
+    outline-offset: -2px;
+  }
+
+  #hb-picker-preview .demo-settings ul {
+    list-style: none;
+    margin: 0 0 .75em;
+    padding: 0;
+  }
+
+  #hb-picker-preview .demo-settings li {
+    padding: .45em 0;
+    border-bottom: 1px solid var(--demo-line);
+  }
+
+  #hb-picker-preview #hb-demo-status {
+    display: block;
+    padding: .65em 0;
+  }
+
+  @media (max-width: 480px) {
+    #hb-picker-preview .demo-comparison { grid-template-columns: minmax(0, 1fr); gap: .25em; }
+  }
+</style>
+
+<section id="hb-picker-preview" aria-label="Startup menu illustration">
+  <label class="demo-toggle" for="hb-hide-artwork">
+    <input id="hb-hide-artwork" type="checkbox">
+    Hide secondary icon and name
+  </label>
+
+  <div class="demo-comparison">
+    <section aria-labelledby="hb-demo-picker-heading">
+      <h2 id="hb-demo-picker-heading">Simulated Startup Options</h2>
+      <div class="demo-tiles">
+        <button class="demo-tile" type="button" data-option="primary" aria-label="Primary macOS" aria-pressed="false">
+          <span class="demo-volume-mark" data-part="icon" aria-hidden="true"></span>
+          <span data-part="label" aria-hidden="true">Primary macOS</span>
+        </button>
+        <button class="demo-tile" type="button" data-option="secondary" aria-label="Secondary macOS" aria-pressed="false">
+          <span class="demo-volume-mark" data-part="icon" aria-hidden="true"></span>
+          <span data-part="label" aria-hidden="true">Secondary macOS</span>
+        </button>
+      </div>
+      <output id="hb-demo-status" aria-live="polite">Select a tile, including the blank space.</output>
+    </section>
+
+    <section class="demo-settings" aria-labelledby="hb-demo-settings-heading">
+      <h2 id="hb-demo-settings-heading">Startup Disk example</h2>
+      <ul>
+        <li>Primary macOS</li>
+        <li id="hb-demo-settings-secondary">Secondary macOS</li>
+      </ul>
+    </section>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const preview = document.getElementById('hb-picker-preview');
+    const tiles = preview.querySelectorAll('button[data-option]');
+    const status = preview.querySelector('#hb-demo-status');
+
+    for (const tile of tiles) {
+      tile.addEventListener('click', () => {
+        for (const option of tiles) {
+          option.setAttribute('aria-pressed', String(option === tile));
+        }
+        status.textContent = `${tile.getAttribute('aria-label')} selected in the demo.`;
+      });
+    }
+  })();
+</script>

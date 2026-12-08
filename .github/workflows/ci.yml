@@ -27,8 +27,16 @@ jobs:
       - name: Run offline mocked tests
         run: python3 -m pytest -q
 
+  icon:
+    name: Apple ImageIO icon test
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v5
+      - name: Verify transparent and opaque icon alpha
+        run: swift tests/check_icon.swift
+
   pages:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
       - name: Build with the GitHub Pages Jekyll environment
@@ -59,10 +67,13 @@ jobs:
           links = Links()
           links.feed(index)
           paths = [unquote(urlsplit(href).path) for href in links.hrefs]
-          for name in ('AUDIT_NOTES.html', 'LICENSE', 'launchd/org.hiddenboot.unmount.plist',
+          for name in ('AUDIT_NOTES.html', 'boot-picker-demo.html', 'LICENSE', 'launchd/org.hiddenboot.unmount.plist',
                        'scripts/hiddenboot_unmount.py'):
               assert (site / name).is_file(), f'Missing Pages output: {name}'
               assert any(path == name or path.endswith('/' + name) for path in paths), name
           assert not any(path.endswith('AUDIT_NOTES.md') for path in paths)
           print('Pages content and links verified')
           PY
+      - name: Test the blank tile in Chrome
+        timeout-minutes: 3
+        run: python3 tests/check_picker_demo.py _site/boot-picker-demo.html
