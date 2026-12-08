@@ -75,4 +75,5 @@ jobs:
           print('Pages content and links verified')
           PY
       - name: Test the blank tile in Chrome
+        timeout-minutes: 3
         run: python3 tests/check_picker_demo.py _site/boot-picker-demo.html

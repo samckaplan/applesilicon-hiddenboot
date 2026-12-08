@@ -14,11 +14,11 @@ from urllib.request import Request, urlopen
 
 
 def check_demo(page, endpoint, profile):
-    def call(method, path, payload=None):
+    def call(method, path, payload=None, timeout=15):
         data = json.dumps(payload).encode() if payload is not None else None
         request = Request(endpoint + path, data, {"Content-Type": "application/json"}, method=method)
         try:
-            with urlopen(request, timeout=15) as response:
+            with urlopen(request, timeout=timeout) as response:
                 return json.load(response)["value"]
         except HTTPError as error:
             details = json.load(error)["value"]
@@ -28,10 +28,11 @@ def check_demo(page, endpoint, profile):
         "capabilities": {"alwaysMatch": {
             "browserName": "chrome",
             "goog:chromeOptions": {"args": [
-                "--headless", "--window-size=1000,900", f"--user-data-dir={profile}",
+                "--headless", "--remote-debugging-pipe", "--disable-background-networking",
+                "--window-size=1000,900", f"--user-data-dir={profile}",
             ]},
         }},
-    })["sessionId"]
+    }, timeout=60)["sessionId"]
     base = f"/session/{session}"
 
     def script(source):
@@ -102,7 +103,10 @@ if __name__ == "__main__":
                 for _ in range(100):
                     port = re.search(r"started successfully on port (\d+)", log.read_text())
                     if port:
-                        check_demo(page, f"http://127.0.0.1:{port[1]}", Path(scratch) / "profile")
+                        try:
+                            check_demo(page, f"http://127.0.0.1:{port[1]}", Path(scratch) / "profile")
+                        except TimeoutError as error:
+                            raise RuntimeError(f"ChromeDriver request timed out\n{log.read_text()}") from error
                         break
                     if server.poll() is not None:
                         raise RuntimeError(log.read_text())

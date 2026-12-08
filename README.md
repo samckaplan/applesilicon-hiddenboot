@@ -63,6 +63,9 @@ Chrome and the icon's transparency with Apple's ImageIO on macOS. The hosted
 runners cannot test the physical Startup Options picker or boot a real internal
 secondary installation. [GitHub runner limitations](https://docs.github.com/en/actions/reference/runners/github-hosted-runners#limitations-for-arm64-macos-runners)
 
+[Independent setup and verification](AGENT_SETUP.md) covers running the demo
+and its tests on another computer without touching its startup configuration.
+
 ## Threat Model
 
 - **Casual stealth:** A correctly configured primary OS can normally start
